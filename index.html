@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Bertoldo Admin</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Tela inicial (cards) ── */
+    #home {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      padding-top: env(safe-area-inset-top, 24px);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .header h1 span { color: #f59e0b; }
+
+    .header p {
+      font-size: 12px;
+      color: #888;
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .cards {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 16px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .card:active {
+      transform: scale(0.97);
+      border-color: #f59e0b;
+      background: #1f1a10;
+    }
+
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .card-info { flex: 1; }
+
+    .card-info h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card-info p {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .card-arrow {
+      color: #555;
+      font-size: 20px;
+    }
+
+    .card-physiq .card-icon { background: #f59e0b20; }
+    .card-physiq h3 { color: #f59e0b; }
+
+    .card-nutri .card-icon { background: #22c55e20; }
+    .card-nutri h3 { color: #22c55e; }
+
+    .card-triagem .card-icon { background: #3b82f620; }
+    .card-triagem h3 { color: #3b82f6; }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 10px;
+      color: #444;
+    }
+
+    /* ── WebView (iframe) ── */
+    #webview {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 100;
+      background: #0a0a0a;
+      flex-direction: column;
+    }
+
+    #webview.active {
+      display: flex;
+    }
+
+    .webview-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      padding-top: env(safe-area-inset-top, 8px);
+      background: #111;
+      border-bottom: 1px solid #222;
+    }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 22px;
+      padding: 8px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .webview-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ccc;
+    }
+
+    .btn-refresh {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: #666;
+      font-size: 18px;
+      padding: 8px;
+      cursor: pointer;
+    }
+
+    #app-frame {
+      flex: 1;
+      border: none;
+      width: 100%;
+      background: #0a0a0a;
+    }
+
+    .loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #888;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Tela inicial -->
+  <div id="home">
+    <div class="header">
+      <h1>Bertoldo <span>Admin</span></h1>
+      <p>Painel de Gerenciamento</p>
+    </div>
+
+    <div class="cards">
+      <div class="card card-physiq" onclick="openApp('PhysiqCalc', 'https://physiqcalc.lovable.app/')">
+        <div class="card-icon">💪</div>
+        <div class="card-info">
+          <h3>PhysiqCalc</h3>
+          <p>Treinos, séries, avaliações corporais</p>
+        </div>
+        <span class="card-arrow">›</span>
+      </div>
+
+      <div class="card card-nutri" onclick="openApp('NutriTrack', 'https://nutritrackbr.lovable.app/login')">
+        <div class="card-icon">🥗</div>
+        <div class="card-info">
+          <h3>NutriTrack</h3>
+          <p>Diário alimentar, macros, receitas</p>
+        </div>
+        <span class="card-arrow">›</span>
+      </div>
+
+      <div class="card card-triagem" onclick="openApp('Triagem', 'https://triagembertoldoperformance.lovable.app/')">
+        <div class="card-icon">📋</div>
+        <div class="card-info">
+          <h3>Triagem</h3>
+          <p>Formulários, agendamentos, alunos</p>
+        </div>
+        <span class="card-arrow">›</span>
+      </div>
+    </div>
+
+    <div class="footer">By Weslley Bertoldo</div>
+  </div>
+
+  <!-- WebView -->
+  <div id="webview">
+    <div class="webview-header">
+      <button class="btn-back" onclick="closeApp()">←</button>
+      <span class="webview-title" id="webview-title"></span>
+      <button class="btn-refresh" onclick="refreshApp()">↻</button>
+    </div>
+    <div style="position:relative;flex:1">
+      <span class="loading" id="loading-text">Carregando...</span>
+      <iframe id="app-frame" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-storage-access-by-user-activation" allow="camera;microphone"></iframe>
+    </div>
+  </div>
+
+  <script>
+    function openApp(name, url) {
+      document.getElementById('webview-title').textContent = name;
+      document.getElementById('webview').classList.add('active');
+      document.getElementById('loading-text').style.display = 'block';
+      const frame = document.getElementById('app-frame');
+      frame.src = url;
+      frame.onload = () => {
+        document.getElementById('loading-text').style.display = 'none';
+      };
+    }
+
+    function closeApp() {
+      document.getElementById('webview').classList.remove('active');
+      document.getElementById('app-frame').src = '';
+    }
+
+    function refreshApp() {
+      const frame = document.getElementById('app-frame');
+      document.getElementById('loading-text').style.display = 'block';
+      frame.src = frame.src;
+    }
+
+    // Android back button
+    if (window.Capacitor) {
+      window.Capacitor.Plugins.App.addListener('backButton', () => {
+        if (document.getElementById('webview').classList.contains('active')) {
+          closeApp();
+        }
+      });
+    }
+  </script>
+</body>
+</html>

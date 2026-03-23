@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bertoldo Admin</string>
+    <string name="title_activity_main">Bertoldo Admin</string>
+    <string name="package_name">com.bertoldo.admin</string>
+    <string name="custom_url_scheme">com.bertoldo.admin</string>
+</resources>

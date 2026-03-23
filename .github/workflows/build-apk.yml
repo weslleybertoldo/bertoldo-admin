@@ -1,0 +1,68 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: temurin
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Decode keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/admin-release.keystore
+
+      - run: npm ci
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - run: chmod +x android/gradlew
+
+      - name: Build signed APK
+        run: cd android && ./gradlew assembleRelease
+        env:
+          KEYSTORE_FILE: admin-release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Rename APK
+        run: |
+          APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -1)
+          mv "$APK" android/app/build/outputs/apk/release/BertoldoAdmin.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BertoldoAdmin
+          path: android/app/build/outputs/apk/release/BertoldoAdmin.apk
+          retention-days: 30
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Bertoldo Admin v1.0.0
+          body: |
+            ## Bertoldo Admin v1.0.0
+            Painel de gerenciamento com acesso aos 3 apps.
+          files: android/app/build/outputs/apk/release/BertoldoAdmin.apk
+          make_latest: true
